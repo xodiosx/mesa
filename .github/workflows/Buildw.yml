@@ -38,46 +38,6 @@ jobs:
 
       - name: Install Dependencies
         run: |
-name: Build Android Vulkan Wrapper
-
-on:
-  push:
-  workflow_dispatch:
-
-permissions:
-  contents: write   # required for creating releases
-
-jobs:
-  build-wrapper:
-    runs-on: ubuntu-22.04
-
-    env:
-      ANDROID_NDK_VERSION: r27
-      API_LEVEL: 30
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Clone Mesa Wrapper
-        run: |
-          git clone --depth 1 \
-            https://github.com/xodiosx/mesa.git \
-            mesa-src
-
-      - name: Fix meson option file names
-        run: |
-          cd mesa-src
-          rm -f meson.options
-          ln -s meson_options.txt meson.options
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Dependencies
-        run: |
           sudo apt update
           sudo apt install -y \
             git wget unzip pkg-config ninja-build cmake bison flex \
@@ -204,7 +164,7 @@ jobs:
               "file_format_version": "1.0.1",
               "ICD": {
                   "api_version": "1.3.0",
-                  "library_path": "../../../lib/${WRAPPER_LIB}"
+                  "library_path": "/data/data/com.termux/files/usr/lib/libvulkan_wrapper.so"
               }
           }
           EOF
