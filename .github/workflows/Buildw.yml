@@ -148,7 +148,7 @@ jobs:
           export LDFLAGS="-L$TERMUX_PREFIX/lib -Wl,-rpath=$RUNTIME_PATH/lib -landroid-shmem"
           mkdir -p "$TERMUX_SYSROOT/usr/bin"
           ln -sf /usr/bin/wayland-scanner "$TERMUX_SYSROOT/usr/bin/wayland-scanner"
-          ln -sfn /usr/share/wayland-protocols "$TERMUX_SYSROOT/usr/share/wayland-protocols"
+          ln -sfn /usr/share/wayland-protocols "$TERMUX_SYSROOT/usr/share/wayland-protocols" || true
           
 
 
