@@ -52,7 +52,7 @@ jobs:
       - name: Build Newer wayland-protocols
         run: |
           cd /tmp
-          git clone --depth 1 --branch 1.41 https://freedesktop.org
+          git clone --depth 1 --branch 1.41 https://gitlab.freedesktop.org/wayland/wayland-protocols.git
           cd wayland-protocols
           meson setup build --prefix=/usr
           sudo ninja -C build install
