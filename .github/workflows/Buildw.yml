@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # required for creating releases
+  contents: write  
 
 jobs:
   build-wrapper:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     env:
       ANDROID_NDK_VERSION: r27
@@ -53,9 +53,9 @@ jobs:
         run: |
           cd /tmp
           git clone --depth 1 --branch 1.41 https://gitlab.freedesktop.org/wayland/wayland-protocols.git
-          cd wayland-protocols
-          meson setup build --prefix=/usr
-          sudo ninja -C build install
+          #cd wayland-protocols
+          #meson setup build --prefix=/usr
+          #sudo ninja -C build install
           
 
       - name: Download Android NDK
