@@ -53,9 +53,9 @@ jobs:
         run: |
           cd /tmp
           git clone --depth 1 --branch 1.41 https://gitlab.freedesktop.org/wayland/wayland-protocols.git
-          #cd wayland-protocols
-          #meson setup build --prefix=/usr
-          #sudo ninja -C build install
+          cd wayland-protocols
+          meson setup build --prefix=/usr
+          sudo ninja -C build install
           
 
       - name: Download Android NDK
@@ -95,6 +95,11 @@ jobs:
           TOOLCHAIN=$NDK_ROOT/bin
           SYSROOT=$NDK_ROOT/sysroot
 
+          mkdir -p /tmp/termux-pkgconfig
+          cp -r $TERMUX_PREFIX/lib/pkgconfig/*.pc /tmp/termux-pkgconfig/ 2>/dev/null || true
+          cp -r $TERMUX_PREFIX/share/pkgconfig/*.pc /tmp/termux-pkgconfig/ 2>/dev/null || true
+          sed -i "s|/data/data/com.termux/files/usr|$TERMUX_PREFIX|g" /tmp/termux-pkgconfig/*.pc
+
           cat <<EOF > /tmp/android-cross.ini
           [host_machine]
           system = 'android'
@@ -109,7 +114,6 @@ jobs:
           strip = '$TOOLCHAIN/llvm-strip'
           pkg-config = 'pkg-config'
           wayland-scanner = '/usr/bin/wayland-scanner'
-          
 
           [properties]
           needs_exe_wrapper = true
@@ -122,10 +126,10 @@ jobs:
           cpp_link_args = ['--target=aarch64-linux-android30', '-L$TERMUX_PREFIX/lib', '-Wl,-rpath=$RUNTIME_PATH/lib', '-landroid-shmem']
 
           [env]
-          PKG_CONFIG_PATH = '$TERMUX_PREFIX/lib/pkgconfig:$TERMUX_PREFIX/share/pkgconfig:/usr/share/pkgconfig'
-          PKG_CONFIG_LIBDIR = '$TERMUX_PREFIX/lib/pkgconfig:$TERMUX_PREFIX/share/pkgconfig:/usr/share/pkgconfig'
-          PKG_CONFIG_SYSROOT_DIR = '$TERMUX_SYSROOT'
+          PKG_CONFIG_PATH = '/tmp/termux-pkgconfig:/usr/share/pkgconfig'
+          PKG_CONFIG_LIBDIR = '/tmp/termux-pkgconfig:/usr/share/pkgconfig'
           EOF
+
 
       - name: Configure Mesa
         run: |
@@ -144,7 +148,7 @@ jobs:
           export LDFLAGS="-L$TERMUX_PREFIX/lib -Wl,-rpath=$RUNTIME_PATH/lib -landroid-shmem"
           mkdir -p "$TERMUX_SYSROOT/usr/bin"
           ln -sf /usr/bin/wayland-scanner "$TERMUX_SYSROOT/usr/bin/wayland-scanner"
-          ln -sfn /usr/share/wayland-protocols "$TERMUX_SYSROOT/home/runner/termuxfs/aarch64/usr/share/wayland-protocols"
+          ln -sfn /usr/share/wayland-protocols "$TERMUX_SYSROOT/usr/share/wayland-protocols"
           
 
 
