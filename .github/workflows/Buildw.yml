@@ -142,6 +142,9 @@ jobs:
           export CFLAGS="-I$TERMUX_PREFIX/include -include fcntl.h -include unistd.h"
           export CXXFLAGS="-I$TERMUX_PREFIX/include -include fcntl.h -include unistd.h"
           export LDFLAGS="-L$TERMUX_PREFIX/lib -Wl,-rpath=$RUNTIME_PATH/lib -landroid-shmem"
+          mkdir -p "$TERMUX_SYSROOT/usr/bin"
+          ln -sf /usr/bin/wayland-scanner "$TERMUX_SYSROOT/usr/bin/wayland-scanner"
+
 
           meson setup build \
             --cross-file /tmp/android-cross.ini \
