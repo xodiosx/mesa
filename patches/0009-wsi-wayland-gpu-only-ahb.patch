@@ -1,28 +1,30 @@
 --- a/src/vulkan/wsi/wsi_common_android.c
 +++ b/src/vulkan/wsi/wsi_common_android.c
-@@ -449,6 +449,7 @@ wsi_configure_ahardware_buffer_image(const struct wsi_swapchain *chain,
+@@ -383,6 +383,7 @@ static VkResult
+ wsi_configure_ahardware_buffer_image(const struct wsi_swapchain *chain,
                                       const VkSwapchainCreateInfoKHR *pCreateInfo,
                                       const bool blit,
-                                      const bool alias,
 +                                     const bool gpu_only,
+                                      const bool alias,
                                       struct wsi_image_info *info)
  {
-    VkResult result;
-@@ -477,7 +478,7 @@ wsi_configure_ahardware_buffer_image(const struct wsi_swapchain *chain,
+@@ -409,8 +410,8 @@ wsi_configure_ahardware_buffer_image(const struct wsi_swapchain *chain,
           : to_ahardware_buffer_format(info->create.format),
        .usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE |
                 AHARDWAREBUFFER_USAGE_GPU_FRAMEBUFFER |
 -               (alias ? 0 :
+-                        AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN |
 +               (alias || gpu_only ? 0 :
-                         AHARDWAREBUFFER_USAGE_COMPOSER_OVERLAY |
-                         AHARDWAREBUFFER_USAGE_CPU_READ_RARELY |
++                        AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN |
                          AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN),
-@@ -501,7 +502,7 @@ wsi_configure_android_image(
+    };
+ 
+@@ -432,7 +433,7 @@ wsi_configure_android_image(
  
     const bool blit = chain->blit.type == WSI_SWAPCHAIN_IMAGE_BLIT;
  
 -   if ((result = wsi_configure_ahardware_buffer_image(chain, pCreateInfo, blit, params->android_alias, info)) != VK_SUCCESS) {
-+   if ((result = wsi_configure_ahardware_buffer_image(chain, pCreateInfo, blit, params->android_alias, params->android_gpu_only, info)) != VK_SUCCESS) {
++   if ((result = wsi_configure_ahardware_buffer_image(chain, pCreateInfo, blit, params->android_gpu_only, params->android_alias, info)) != VK_SUCCESS) {
        WRAPPER_LOG(error, "Failed to configure ahardware buffer image, res %d", result);
        return result;
     }
@@ -42,7 +44,7 @@
     struct wsi_drm_image_params drm_image_params;
     struct wsi_base_image_params android_image_params = {
        .image_type = WSI_IMAGE_TYPE_ANDROID,
--      .android_alias = !wsi_android_bgra_is_native(wsi_device, device),
+-      .android_alias = true,
 +      .android_gpu_only = true,
     };
     uint32_t num_drm_modifiers = 0;
