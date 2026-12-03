@@ -136,6 +136,14 @@ jobs:
           cd mesa-src
           #rm -rf subprojects no need we want adrenotools 
           cp -f ../patches/wsi_common_android.c src/vulkan/wsi/wsi_common_android.c
+          python3 -c '
+          p = "src/vulkan/wsi/wsi_common_private.h"
+          s = open(p).read()
+          assert "enum wsi_image_type image_type;" in s
+          s = s.replace("enum wsi_image_type image_type;", "enum wsi_image_type image_type;\n   bool android_alias;\n   bool android_gpu_only;", 1)
+          open(p, "w").write(s)
+          '
+
          
           for p in ../patches/*.patch; do patch -p1 --forward --fuzz=3 < "$p" || exit 1; done
 
